@@ -13,13 +13,13 @@ hash = { path = "../hash" }
 keys = { path = "../keys" }
 macros = { path = "../macros" }
 primitives = { path = "../primitives" }
+mempool = { path = "../mempool" }
 network-primitives = { path = "../network-primitives", features = ["networks", "message", "time"] }
 network = { path = "../network" }
 database = { path = "../database", features = ["full-nimiq"] }
 utils = { path = "../utils", features = ["observer", "timers", "mutable-once"] }
-datastructures = { path = "../datastructures" }
+blockchain = { path = "../blockchain" }
 weak-table = "0.2.3"
-
 
 hex = "0.3.2"
 bigdecimal = "0.0.14"
