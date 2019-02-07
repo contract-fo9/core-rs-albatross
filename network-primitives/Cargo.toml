@@ -29,8 +29,7 @@ lazy_static = "1.0"
 atomic = "0.4"
 
 [features]
-all = ["message", "networks", "time", "address", "services", "version", "protocol", "subscription"]
-message = ["address", "protocol", "subscription", "services", "version"]
+all = ["networks", "time", "address", "services", "version", "protocol", "subscription"]
 networks = ["address", "services", "protocol"]
 time = []
 address = ["services", "protocol"]
