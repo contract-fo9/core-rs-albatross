@@ -4,7 +4,8 @@ use r1cs_std::prelude::*;
 
 use crate::{end_cost_analysis, next_cost_analysis, start_cost_analysis};
 
-/// This is just a circuit used for testing. It needs to be deleted afterwards.
+/// This is just a circuit used for testing of the wrapper and merger circuits. It simply verifies
+/// that state hashes are equal.
 #[derive(Clone)]
 pub struct DummyCircuit {
     // Public inputs
