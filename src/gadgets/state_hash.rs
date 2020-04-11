@@ -1,10 +1,10 @@
-use algebra::bls12_377::FqParameters;
-use algebra::sw6::Fr as SW6Fr;
+use algebra::mnt6_753::FqParameters;
+use algebra::mnt4_753::Fr as MNT4Fr;
 use crypto_primitives::prf::blake2s::constraints::blake2s_gadget_with_parameters;
 use crypto_primitives::prf::Blake2sWithParameterBlock;
 use r1cs_core::SynthesisError;
 use r1cs_std::bits::{boolean::Boolean, uint32::UInt32};
-use r1cs_std::bls12_377::G2Gadget;
+use r1cs_std::mnt6_753::G2Gadget;
 use r1cs_std::ToBitsGadget;
 
 use crate::gadgets::{pad_point_bits, reverse_inner_byte_order, YToBitGadget};
@@ -16,7 +16,7 @@ pub struct StateHashGadget;
 impl StateHashGadget {
     /// Calculates the Blake2s hash for the block from:
     /// block number || public_keys
-    pub fn evaluate<CS: r1cs_core::ConstraintSystem<SW6Fr>>(
+    pub fn evaluate<CS: r1cs_core::ConstraintSystem<MNT4Fr>>(
         mut cs: CS,
         block_number: &UInt32,
         public_keys: &Vec<G2Gadget>,
@@ -37,7 +37,7 @@ impl StateHashGadget {
             let x_bits: Vec<Boolean> = key.x.to_bits(cs.ns(|| format!("x to bits: pk {}", i)))?;
             // Get one bit from the y coordinate.
             let greatest_bit =
-                YToBitGadget::y_to_bit_g2(cs.ns(|| format!("y to bits: pk {}", i)), key)?;
+                YToBitGadget::y_to_bit_g2(cs.ns(|| format!("y to bit: pk {}", i)), key)?;
             // Pad points and get *Big-Endian* representation.
             let serialized_bits = pad_point_bits::<FqParameters>(x_bits, greatest_bit);
             // Append to Boolean vector.
