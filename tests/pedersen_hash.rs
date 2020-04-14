@@ -1,12 +1,14 @@
 use algebra::mnt4_753::Fr as MNT4Fr;
 use algebra::test_rng;
 use r1cs_core::ConstraintSystem;
+use r1cs_std::bits::boolean::Boolean;
 use r1cs_std::mnt6_753::G1Gadget;
-use r1cs_std::prelude::{AllocGadget, UInt8};
+use r1cs_std::prelude::AllocGadget;
 use r1cs_std::test_constraint_system::TestConstraintSystem;
 use rand::RngCore;
 
 use nano_sync::constants::sum_generator_g1_mnt6;
+use nano_sync::gadgets::bytes_to_bits;
 use nano_sync::gadgets::mnt4::PedersenHashGadget;
 use nano_sync::primitives::mnt4::{pedersen_generators, pedersen_hash};
 
@@ -15,29 +17,29 @@ fn pedersen_test() {
     // Initialize the constraint system.
     let mut cs = TestConstraintSystem::<MNT4Fr>::new();
 
-    // Create random bytes.
+    // Create random bits.
     let rng = &mut test_rng();
-    let mut input = [0u8; 32];
-    rng.fill_bytes(&mut input);
+    let mut bytes = [0u8; 32];
+    rng.fill_bytes(&mut bytes);
+    let bits = bytes_to_bits(&bytes);
 
     // Generate the generators for the Pedersen hash.
-    let generators = pedersen_generators();
+    let generators = pedersen_generators(256);
 
     // Evaluate Pedersen hash using the primitive version.
-    let primitive_out = pedersen_hash(generators.clone(), input.to_vec(), sum_generator_g1_mnt6());
+    let primitive_out = pedersen_hash(generators.clone(), bits.clone(), sum_generator_g1_mnt6());
 
     // Convert the result to a G1Gadget for easier comparison.
     let primitive_out_var =
         G1Gadget::alloc(cs.ns(|| "allocate primitive result"), || Ok(primitive_out)).unwrap();
 
-    // Allocate the random bytes in the circuit.
-    let mut input_bytes = vec![];
-    for (byte_i, input_byte) in input.iter().enumerate() {
-        input_bytes.push(
-            UInt8::alloc(
-                cs.ns(|| format!("allocating input byte {}", byte_i)),
-                || Ok(*input_byte),
-            )
+    // Allocate the random bits in the circuit.
+    let mut bits_var = vec![];
+    for i in 0..256 {
+        bits_var.push(
+            Boolean::alloc(cs.ns(|| format!("allocating input bit {}", i)), || {
+                Ok(&bits[i])
+            })
             .unwrap(),
         );
     }
@@ -63,7 +65,7 @@ fn pedersen_test() {
     let gadget_out = PedersenHashGadget::evaluate(
         cs.ns(|| "evaluate pedersen gadget"),
         &c_generators,
-        &input_bytes,
+        &bits_var,
         &sum_generator,
     )
     .unwrap();
