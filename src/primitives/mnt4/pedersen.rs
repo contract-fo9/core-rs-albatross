@@ -6,7 +6,7 @@ use nimiq_bls::big_int_from_bytes_be;
 
 use crate::rand_gen::generate_random_seed;
 
-/// This is the function for creating generators in the G1 group for the MNT4-753 curve. These
+/// This is the function for creating generators in the G1 group for the MNT6-753 curve. These
 /// generators are meant to be use for the Pedersen hash and the Pedersen commitment functions.
 pub fn pedersen_generators(number: usize) -> Vec<G1Projective> {
     // This gets a verifiably random seed. Whenever we use this seed we need to set the personalization
@@ -31,7 +31,9 @@ pub fn pedersen_generators(number: usize) -> Vec<G1Projective> {
             node_depth: 0,
             inner_length: 32,
             salt: [1; 8],
-            personalization: [0; 8], // This needs to be set to an unique value. See above.
+            // This needs to be set to an unique value, since we want a different random stream for
+            // each sum generator that we create.
+            personalization: [0; 8],
         };
         let mut state = Blake2s::with_parameter_block(&blake2x.parameters());
         state.update(&seed);
