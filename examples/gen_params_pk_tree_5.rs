@@ -1,105 +1,63 @@
 #![allow(dead_code)]
 
 use std::fs::File;
-use std::ops::Add;
 use std::{error::Error, time::Instant};
 
 use algebra::mnt4_753::MNT4_753;
-use algebra::mnt6_753::{Fr, G2Projective};
-use algebra::test_rng;
-use algebra_core::fields::Field;
-use algebra_core::{ProjectiveCurve, ToBytes};
+use algebra_core::{test_rng, ToBytes};
 use groth16::{generate_random_parameters, Parameters};
 use rand::RngCore;
 
 use nano_sync::circuits::mnt4::PKTree5Circuit;
-use nano_sync::constants::{
-    sum_generator_g2_mnt6, PK_TREE_BREADTH, PK_TREE_DEPTH, VALIDATOR_SLOTS,
-};
-use nano_sync::primitives::{merkle_tree_construct, merkle_tree_prove};
-use nano_sync::utils::{bytes_to_bits, serialize_g2_mnt6};
+use nano_sync::constants::{PK_TREE_BREADTH, PK_TREE_DEPTH, VALIDATOR_SLOTS};
+use nano_sync::utils::{gen_rand_g1_mnt6, gen_rand_g2_mnt6};
 
 fn main() -> Result<(), Box<dyn Error>> {
-    // Create random public key.
+    // Initialize rng.
     let rng = &mut test_rng();
-    let mut bytes = [0u8; 96];
-    rng.fill_bytes(&mut bytes[2..]);
-    let x = Fr::from_random_bytes(&bytes).unwrap();
-    let pk = G2Projective::prime_subgroup_generator().mul(x);
 
-    // Create random bitmap.
-    let mut bitmap = [0u8; VALIDATOR_SLOTS / 8];
-    rng.fill_bytes(&mut bitmap);
-    let bitmap_bits = bytes_to_bits(&bitmap);
+    // Create dummy inputs.
+    let pks = vec![gen_rand_g2_mnt6(); VALIDATOR_SLOTS / PK_TREE_BREADTH];
 
-    // Create inputs.
+    let pks_nodes = vec![gen_rand_g1_mnt6(); PK_TREE_DEPTH];
+
+    let prepare_agg_pk = gen_rand_g2_mnt6();
+
+    let commit_agg_pk = gen_rand_g2_mnt6();
+
+    let mut pks_commitment = [0u8; 95];
+    rng.fill_bytes(&mut pks_commitment);
+
+    let mut prepare_signer_bitmap = [0u8; VALIDATOR_SLOTS / 8];
+    rng.fill_bytes(&mut prepare_signer_bitmap);
+
+    let mut prepare_agg_pk_commitment = [0u8; 95];
+    rng.fill_bytes(&mut prepare_agg_pk_commitment);
+
+    let mut commit_signer_bitmap = [0u8; VALIDATOR_SLOTS / 8];
+    rng.fill_bytes(&mut commit_signer_bitmap);
+
+    let mut commit_agg_pk_commitment = [0u8; 95];
+    rng.fill_bytes(&mut commit_agg_pk_commitment);
+
     let position = 0;
 
-    let path = vec![false; PK_TREE_DEPTH];
-
-    let pks = [pk; VALIDATOR_SLOTS];
-
-    // Create pks commitment and Merkle proof for the given position in the tree.
-    let mut pks_bits = Vec::new();
-
-    for i in 0..PK_TREE_BREADTH {
-        let mut bits = Vec::new();
-        for j in 0..VALIDATOR_SLOTS / PK_TREE_BREADTH {
-            bits.extend(bytes_to_bits(&serialize_g2_mnt6(
-                pks[i * PK_TREE_BREADTH + j],
-            )));
-        }
-        pks_bits.push(bits);
-    }
-
-    let pks_commitment = merkle_tree_construct(pks_bits.clone());
-
-    let pks_nodes = merkle_tree_prove(pks_bits, path.clone());
-
-    // Create agg pk commitment and Merkle proof for the given position in the tree.
-    let mut agg_pk_chunks = Vec::new();
-
-    for i in 0..PK_TREE_BREADTH {
-        let mut key = sum_generator_g2_mnt6();
-
-        for j in 0..VALIDATOR_SLOTS / PK_TREE_BREADTH {
-            if bitmap_bits[i * PK_TREE_BREADTH + j] {
-                key = key.add(&pks[i * PK_TREE_BREADTH + j]);
-            }
-        }
-
-        agg_pk_chunks.push(key);
-    }
-
-    let mut agg_pk_chunks_bits = Vec::new();
-
-    for i in 0..agg_pk_chunks.len() {
-        let bits = bytes_to_bits(&serialize_g2_mnt6(agg_pk_chunks[i]));
-        agg_pk_chunks_bits.push(bits);
-    }
-
-    let agg_pk_commitment = merkle_tree_construct(agg_pk_chunks_bits.clone());
-
-    let agg_pk_nodes = merkle_tree_prove(agg_pk_chunks_bits, path.clone());
-
     // Create parameters for our circuit
-    println!("Start parameter generation.");
+    println!("Starting parameter generation.");
 
     let start = Instant::now();
 
     let params: Parameters<MNT4_753> = {
         let c = PKTree5Circuit::new(
-            pks[0..VALIDATOR_SLOTS / PK_TREE_BREADTH].to_vec(),
-            pks_nodes.clone(),
-            agg_pk_chunks[0],
-            agg_pk_nodes.clone(),
-            agg_pk_chunks[0],
-            agg_pk_nodes.clone(),
-            pks_commitment.clone(),
-            bitmap.to_vec(),
-            agg_pk_commitment.clone(),
-            bitmap.to_vec(),
-            agg_pk_commitment.clone(),
+            pks,
+            pks_nodes,
+            prepare_agg_pk,
+            commit_agg_pk,
+            pks_commitment.to_vec(),
+            prepare_signer_bitmap.to_vec(),
+            prepare_agg_pk_commitment.to_vec(),
+            commit_signer_bitmap.to_vec(),
+            commit_agg_pk_commitment.to_vec(),
             position,
         );
         generate_random_parameters::<MNT4_753, _, _>(c, rng)?
@@ -111,9 +69,9 @@ fn main() -> Result<(), Box<dyn Error>> {
     );
 
     // Save verifying key to file.
-    println!("Storing verifying key to vk.bin");
+    println!("Storing verifying key");
 
-    let mut file = File::create("vk.bin")?;
+    let mut file = File::create("verifying_keys/pk_tree_5.bin")?;
 
     ToBytes::write(&params.vk.alpha_g1, &mut file)?;
     ToBytes::write(&params.vk.beta_g2, &mut file)?;
@@ -124,11 +82,10 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     file.sync_all()?;
 
-    // Proving key.
     // Save proving key to file.
-    println!("Storing proving key to pk.bin");
+    println!("Storing proving key");
 
-    let mut file = File::create("pk.bin")?;
+    let mut file = File::create("proving_keys/pk_tree_5.bin")?;
 
     ToBytes::write(&params.vk.alpha_g1, &mut file)?;
     ToBytes::write(&params.vk.beta_g2, &mut file)?;
