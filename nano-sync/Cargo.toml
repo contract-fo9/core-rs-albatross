@@ -28,6 +28,7 @@ ark-r1cs-std = { git = "https://github.com/arkworks-rs/r1cs-std" }
 ark-groth16 = { git = "https://github.com/arkworks-rs/groth16", features = ["r1cs"] }
 
 nimiq-bls = { path = "../bls", version = "0.1" }
+nimiq-nano-primitives = { path = "../nano-primitives", version = "0.1"}
 nimiq-primitives = { path = "../primitives", version = "0.1", features = ["policy"] }
 
 [features]
