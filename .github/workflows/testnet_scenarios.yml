@@ -34,7 +34,7 @@ jobs:
     - uses: actions-rs/cargo@v1
       with:
         command: build
-    - name: Executes the 4 validators reconnecting scenario erasing all their state
+    - name: Executes the test
       run: |          
           bash scripts/devnet/devnet.sh -e
     - name: Archive test results
