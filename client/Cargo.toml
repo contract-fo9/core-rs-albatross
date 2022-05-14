@@ -31,6 +31,7 @@ features = [
     "rpc-server",
     "deadlock",
     "logging",
+    "metrics-server",
     "signal-handling",
     "wallet",
     "panic",
