@@ -2,12 +2,12 @@ use nimiq_block::Block;
 use nimiq_block::BlockError;
 use nimiq_block_production::test_custom_block::next_skip_block;
 use nimiq_block_production::test_custom_block::{next_macro_block, next_micro_block, BlockConfig};
-use nimiq_block_production::test_utils::TemporaryBlockProducer;
 use nimiq_blockchain::PushError::InvalidBlock;
 use nimiq_blockchain::{PushError, PushResult};
 use nimiq_hash::Blake2bHash;
 use nimiq_primitives::policy::Policy;
 use nimiq_test_log::test;
+use nimiq_test_utils::block_production::TemporaryBlockProducer;
 use nimiq_vrf::VrfSeed;
 
 pub fn expect_push_micro_block(config: BlockConfig, expected_res: Result<PushResult, PushError>) {
