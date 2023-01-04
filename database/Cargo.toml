@@ -22,5 +22,7 @@ log = { package = "tracing", version = "0.1", features = ["log"] }
 tempfile = "3"
 libmdbx = "0.1.7"
 
+nimiq-database-value = { path = "database-value"}
+
 [dev-dependencies]
 nimiq-test-log = { path = "../test-log" }
