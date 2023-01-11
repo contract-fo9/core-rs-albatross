@@ -1,6 +1,7 @@
 use futures::stream::BoxStream;
 use nimiq_block::{Block, MacroBlock};
-use nimiq_blockchain::{
+
+use nimiq_blockchain_interface::{
     AbstractBlockchain, BlockchainError, BlockchainEvent, ChainInfo, Direction,
 };
 use nimiq_genesis::NetworkId;
@@ -85,7 +86,7 @@ impl AbstractBlockchain for LightBlockchain {
         start_block_hash: &Blake2bHash,
         count: u32,
         include_body: bool,
-        direction: nimiq_blockchain::Direction,
+        direction: Direction,
     ) -> Result<Vec<Block>, BlockchainError> {
         self.chain_store
             .get_blocks(start_block_hash, count, direction, include_body)
