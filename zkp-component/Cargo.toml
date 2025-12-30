@@ -26,7 +26,7 @@ required-features = ["test-prover", "tokio/rt-multi-thread"]
 [dependencies]
 ark-groth16 = { version = "0.4", default-features = false }
 ark-mnt4-753 = "0.4"
-ark-mnt6-753 = "0.4"
+ark-mnt6-753 = "0.5"
 ark-serialize = "0.4"
 async-trait = "0.1"
 futures = { workspace = true }
