@@ -41,7 +41,7 @@ ark-ff = "0.4"
 ark-groth16 = { version = "0.4", default-features = false }
 ark-mnt4-753 = "0.4"
 ark-mnt6-753 = "0.4"
-ark-poly = { version = "0.4", optional = true }
+ark-poly = { version = "0.5", optional = true }
 ark-relations = "0.4"
 ark-r1cs-std = "0.4"
 ark-serialize = { version = "0.4", features = ["derive"] }
