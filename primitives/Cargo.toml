@@ -21,7 +21,7 @@ workspace = true
 
 [dependencies]
 ark-ec = "0.4"
-ark-mnt6-753 = "0.4"
+ark-mnt6-753 = "0.5"
 ark-serialize = "0.4"
 byteorder = "1.5"
 cfg_eval = "0.1"
