@@ -18,7 +18,7 @@ name = "generate"
 harness = false
 
 [dependencies]
-ark-crypto-primitives = { version = "0.4", features = ["crh"] }
+ark-crypto-primitives = { version = "0.5", features = ["crh"] }
 ark-ec = "0.4"
 ark-ff = "0.4"
 ark-std = "0.4"

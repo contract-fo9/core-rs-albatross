@@ -14,7 +14,7 @@ keywords.workspace = true
 workspace = true
 
 [dependencies]
-ark-crypto-primitives = { version = "0.4", features = ["crh"] }
+ark-crypto-primitives = { version = "0.5", features = ["crh"] }
 ark-ec = "0.4"
 ark-ff = "0.4"
 ark-groth16 = { version = "0.4", default-features = false }
