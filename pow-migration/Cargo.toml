@@ -20,7 +20,7 @@ maintenance = { status = "experimental" }
 workspace = true
 
 [dependencies]
-clap = { version = "4.5", features = ["derive"] }
+clap = { version = "4.6", features = ["derive"] }
 convert_case = "0.10"
 hex = "0.4"
 humantime = "2.3"
@@ -59,7 +59,7 @@ serde = "1.0"
 serde_derive = "1.0"
 thiserror = "2.0"
 time = "0.3"
-tokio = { version = "1.47", features = [
+tokio = { version = "1.50", features = [
     "macros",
     "rt-multi-thread",
     "tracing",
